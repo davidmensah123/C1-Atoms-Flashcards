@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atomic Structure Flashcards</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .perspective {
+            perspective: 1000px;
+        }
+        .preserve-3d {
+            transform-style: preserve-3d;
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+        .flip-card-inner {
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .flipped {
+            transform: rotateY(180deg);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen flex flex-col font-sans text-slate-900">
+
+    <!-- Header -->
+    <header class="bg-blue-600 text-white p-4 shadow-md">
+        <div class="max-w-4xl mx-auto flex justify-between items-center">
+            <h1 class="text-xl md:text-2xl font-bold">Atomic Structure Flashcards</h1>
+            <div id="progress" class="text-sm md:text-base font-medium bg-blue-700 px-3 py-1 rounded-full">
+                Card 1 of 20
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow flex flex-col items-center justify-center p-6 gap-8">
+        
+        <!-- Flashcard -->
+        <div class="w-full max-w-xl aspect-[3/2] perspective cursor-pointer group" onclick="flipCard()">
+            <div id="cardInner" class="relative w-full h-full preserve-3d flip-card-inner">
+                
+                <!-- Front (Term) -->
+                <div class="absolute inset-0 w-full h-full bg-white border-4 border-blue-500 rounded-3xl shadow-xl flex items-center justify-center p-8 backface-hidden">
+                    <div class="text-center">
+                        <p class="text-blue-500 text-sm font-bold uppercase tracking-widest mb-2">Keyword</p>
+                        <h2 id="cardTerm" class="text-3xl md:text-4xl font-extrabold text-slate-800">Atom</h2>
+                    </div>
+                </div>
+
+                <!-- Back (Definition) -->
+                <div class="absolute inset-0 w-full h-full bg-blue-50 border-4 border-blue-500 rounded-3xl shadow-xl flex items-center justify-center p-8 backface-hidden rotate-y-180">
+                    <div class="text-center">
+                        <p class="text-blue-500 text-sm font-bold uppercase tracking-widest mb-2">Definition</p>
+                        <p id="cardDefinition" class="text-lg md:text-xl leading-relaxed text-slate-700">
+                            The smallest part of an element that can exist. All substances are made of atoms.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <p class="text-slate-400 text-sm italic animate-pulse">Click the card to flip</p>
+
+        <!-- Controls -->
+        <div class="flex flex-wrap justify-center gap-4 w-full max-w-md">
+            <button onclick="prevCard()" class="flex-1 bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-bold py-3 px-6 rounded-xl transition-colors shadow-sm active:scale-95">
+                Previous
+            </button>
+            <button onclick="nextCard()" class="flex-1 bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-bold py-3 px-6 rounded-xl transition-colors shadow-sm active:scale-95">
+                Next
+            </button>
+            <button onclick="shuffleDeck()" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 px-6 rounded-xl transition-colors shadow-md active:scale-95">
+                Shuffle Deck
+            </button>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="p-6 text-center text-slate-500 text-xs border-t border-slate-200">
+        Interactive Study Tool &bull; Atomic Structure
+    </footer>
+
+    <script>
+        const deckData = [
+            { term: "Atom", definition: "The smallest part of an element that can exist. All substances are made of atoms." },
+            { term: "Element", definition: "A substance made of only one type of atom. Found on the Periodic Table." },
+            { term: "Compound", definition: "Two or more elements chemically combined in fixed proportions." },
+            { term: "Mixture", definition: "Two or more elements or compounds not chemically combined. Chemical properties are unchanged." },
+            { term: "Isotope", definition: "Atoms of the same element with the same number of protons but different numbers of neutrons." },
+            { term: "Mass Number", definition: "The total number of protons and neutrons in the nucleus of an atom." },
+            { term: "Atomic Number", definition: "The number of protons in the nucleus of an atom (defines the element)." },
+            { term: "Proton", definition: "Subatomic particle in the nucleus. Charge: +1. Relative Mass: 1." },
+            { term: "Neutron", definition: "Subatomic particle in the nucleus. Charge: 0. Relative Mass: 1." },
+            { term: "Electron", definition: "Subatomic particle in shells. Charge: -1. Relative Mass: Very Small (1/2000)." },
+            { term: "Relative Atomic Mass (Ar)", definition: "An average value that takes into account the abundance of the isotopes of the element." },
+            { term: "JJ Thomson", definition: "Discovered the electron and proposed the 'Plum Pudding' model." },
+            { term: "Ernest Rutherford", definition: "Alpha particle scattering experiment. Discovered the nucleus (small, dense, positive)." },
+            { term: "Niels Bohr", definition: "Adapted nuclear model by suggesting electrons orbit the nucleus at specific distances (shells)." },
+            { term: "James Chadwick", definition: "Provided evidence for the existence of neutrons within the nucleus." },
+            { term: "Noble Gases (Group 0)", definition: "Unreactive elements with a full outer shell of electrons." },
+            { term: "Alkali Metals (Group 1)", definition: "Reactive metals with 1 electron in their outer shell. Reactivity increases down the group." },
+            { term: "Halogens (Group 7)", definition: "Non-metals with 7 electrons in their outer shell. Reactivity decreases down the group." },
+            { term: "Newlands' Octaves", definition: "Early periodic table ordered by atomic weight; law of octaves worked only for the first few elements." },
+            { term: "Dmitri Mendeleev", definition: "Left gaps for undiscovered elements and changed order based on properties, not just weight." }
+        ];
+
+        let deck = [...deckData];
+        let currentIndex = 0;
+        let isFlipped = false;
+
+        const cardInner = document.getElementById('cardInner');
+        const cardTerm = document.getElementById('cardTerm');
+        const cardDefinition = document.getElementById('cardDefinition');
+        const progress = document.getElementById('progress');
+
+        function updateCard() {
+            isFlipped = false;
+            cardInner.classList.remove('flipped');
+            
+            setTimeout(() => {
+                cardTerm.textContent = deck[currentIndex].term;
+                cardDefinition.textContent = deck[currentIndex].definition;
+                progress.textContent = `Card ${currentIndex + 1} of ${deck.length}`;
+            }, 150);
+        }
+
+        function flipCard() {
+            isFlipped = !isFlipped;
+            if (isFlipped) {
+                cardInner.classList.add('flipped');
+            } else {
+                cardInner.classList.remove('flipped');
+            }
+        }
+
+        function nextCard() {
+            currentIndex = (currentIndex + 1) % deck.length;
+            updateCard();
+        }
+
+        function prevCard() {
+            currentIndex = (currentIndex - 1 + deck.length) % deck.length;
+            updateCard();
+        }
+
+        function shuffleDeck() {
+            for (let i = deck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [deck[i], deck[j]] = [deck[j], deck[i]];
+            }
+            currentIndex = 0;
+            updateCard();
+        }
+
+        updateCard();
+
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' || e.code === 'Enter') {
+                e.preventDefault();
+                flipCard();
+            } else if (e.code === 'ArrowRight') {
+                nextCard();
+            } else if (e.code === 'ArrowLeft') {
+                prevCard();
+            }
+        });
+    </script>
+</body>
+</html>
